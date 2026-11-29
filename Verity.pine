@@ -1,0 +1,60 @@
+//@version=6
+strategy("Verity", overlay = true, default_qty_type = strategy.fixed, default_qty_value = 0.002, margin_long = 12.5, margin_short = 12.5, initial_capital = 30)
+//input
+var line_period = input.session("0000-1600", title = "Daily Period")
+var trade_weekdays_input = input.string("123457", title = "Weekdays")
+var trade_weekdays = ":" + trade_weekdays_input
+var tp_percent = input.float(0.8)
+var sl_percent = input.float(4.0)
+
+is_inside_line_period = not na(time(timeframe.period, line_period + trade_weekdays))
+is_start_of_period = is_inside_line_period[0] and not is_inside_line_period[1]
+is_end_of_period = is_inside_line_period[1] and not is_inside_line_period[0]
+
+var float priceA = na
+var float priceB = na
+
+if is_start_of_period
+    priceA := open
+if is_end_of_period
+    priceB := close
+
+price_distance(price, percent) => (price/100) * percent
+get_time_unix_seconds() => timenow
+current_time = str.tostring(get_time_unix_seconds())
+
+if (priceA > priceB)
+    //label.new(bar_index, high + 500, str.tostring(volume_sum))
+    trade_entry_id  = "long.entry" + current_time
+    trade_close_id  = "long.close" + current_time
+    trade_price_tp = math.floor(priceB + price_distance(priceB, tp_percent))
+    trade_price_sl = math.floor(priceB - price_distance(priceB, sl_percent))
+    comment_entry = str.format("Long | Entry:{0} | TP:{1} | SL:{2}", priceB, trade_price_tp, trade_price_sl) 
+    strategy.entry(trade_entry_id, strategy.long, comment = comment_entry)
+    strategy.exit(
+        trade_close_id, 
+        trade_entry_id, 
+        limit = trade_price_tp, 
+        stop = trade_price_sl,
+        comment_profit = "Long TP HIT",
+        comment_loss = "Long Stoploss HIT"
+        )
+    priceA := na
+    priceB := na
+else if (priceA < priceB)
+    trade_entry_id  = "short.entry" + current_time
+    trade_close_id  = "short.close" + current_time
+    trade_price_tp = math.floor(priceB - price_distance(priceB, tp_percent))
+    trade_price_sl = math.floor(priceB + price_distance(priceB, sl_percent))
+    comment_entry = str.format("Short | Entry:{0} |TP:{1} | SL:{2}", priceB, trade_price_tp, trade_price_sl)
+    strategy.entry(trade_entry_id, strategy.short, comment = comment_entry)
+    strategy.exit(
+        trade_close_id, 
+        trade_entry_id, 
+        limit = priceB - price_distance(priceB, tp_percent) , 
+        stop = priceB + price_distance(priceB, sl_percent) ,
+        comment_profit = "Short TP HIT",
+        comment_loss = "Short Stoploss HIT"
+        )
+    priceA := na
+    priceB := na
