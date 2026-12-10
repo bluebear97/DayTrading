@@ -1,6 +1,6 @@
 //@version=6
 strategy("VerityV2", overlay=true, pyramiding=0)
-
+period = input.int(20, "ATR Period")
 // ---------- Monday ----------
 m_enabled  = input.bool(true, "Enabled", group="Monday")
 m_session  = input.session("0000-1600:2", "Session", group="Monday")
@@ -143,7 +143,7 @@ slAtrMuls = array.from(
     f_slAtr,
     sa_slAtr)
 
-atr = ta.atr(20)
+atr = ta.atr(period)
 
 
 
