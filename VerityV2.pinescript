@@ -1,0 +1,229 @@
+//@version=6
+strategy("VerityV2", overlay=true, pyramiding=0)
+
+// ---------- Monday ----------
+m_enabled  = input.bool(true, "Enabled", group="Monday")
+m_session  = input.session("0000-1600:2", "Session", group="Monday")
+m_follow   = input.bool(false, "Follow Trend", group="Monday")
+m_useATR   = input.bool(true, "Use ATR", group="Monday")
+m_tpPct    = input.float(0.8, "TP %", step=0.1, group="Monday")
+m_slPct    = input.float(4.0, "SL %", step=0.1, group="Monday")
+m_tpAtr    = input.float(3.0, "ATR TP Mult", step=0.1, group="Monday")
+m_slAtr    = input.float(10.0, "ATR SL Mult", step=0.1, group="Monday")
+
+// ---------- Tuesday ----------
+t_enabled  = input.bool(true, "Enabled", group="Tuesday")
+t_session  = input.session("0000-1600:3", "Session", group="Tuesday")
+t_follow   = input.bool(false, "Follow Trend", group="Tuesday")
+t_useATR   = input.bool(true, "Use ATR", group="Tuesday")
+t_tpPct    = input.float(0.8, "TP %", step=0.1, group="Tuesday")
+t_slPct    = input.float(4.0, "SL %", step=0.1, group="Tuesday")
+t_tpAtr    = input.float(3.0, "ATR TP Mult", step=0.1, group="Tuesday")
+t_slAtr    = input.float(10.0, "ATR SL Mult", step=0.1, group="Tuesday")
+
+// ---------- Wednesday ----------
+w_enabled  = input.bool(true, "Enabled", group="Wednesday")
+w_session  = input.session("0000-1600:4", "Session", group="Wednesday")
+w_follow   = input.bool(false, "Follow Trend", group="Wednesday")
+w_useATR   = input.bool(false, "Use ATR", group="Wednesday")
+w_tpPct    = input.float(0.9, "TP %", step=0.1, group="Wednesday")
+w_slPct    = input.float(4.0, "SL %", step=0.1, group="Wednesday")
+w_tpAtr    = input.float(2.0, "ATR TP Mult", step=0.1, group="Wednesday")
+w_slAtr    = input.float(10.0, "ATR SL Mult", step=0.1, group="Wednesday")
+
+// ---------- Thursday ----------
+th_enabled  = input.bool(false, "Enabled", group="Thursday")
+th_session  = input.session("0000-1600:5", "Session", group="Thursday")
+th_follow   = input.bool(false, "Follow Trend", group="Thursday")
+th_useATR   = input.bool(true, "Use ATR", group="Thursday")
+th_tpPct    = input.float(0.8, "TP %", step=0.1, group="Thursday")
+th_slPct    = input.float(4.0, "SL %", step=0.1, group="Thursday")
+th_tpAtr    = input.float(2.0, "ATR TP Mult", step=0.1, group="Thursday")
+th_slAtr    = input.float(10.0, "ATR SL Mult", step=0.1, group="Thursday")
+
+// ---------- Friday ----------
+f_enabled   = input.bool(true, "Enabled", group="Friday")
+f_session   = input.session("1330-1600:6", "Session", group="Friday")
+f_follow    = input.bool(true, "Follow Trend", group="Friday")
+f_useATR    = input.bool(true, "Use ATR", group="Friday")
+f_tpPct     = input.float(0.8, "TP %", step=0.1, group="Friday")
+f_slPct     = input.float(4.0, "SL %", step=0.1, group="Friday")
+f_tpAtr     = input.float(4.1, "ATR TP Mult", step=0.1, group="Friday")
+f_slAtr     = input.float(10.0, "ATR SL Mult", step=0.1, group="Friday")
+
+// ---------- Saturday ----------
+sa_enabled  = input.bool(true, "Enabled", group="Saturday")
+sa_session  = input.session("0000-1600:7", "Session", group="Saturday")
+sa_follow   = input.bool(false, "Follow Trend", group="Saturday")
+sa_useATR   = input.bool(false, "Use ATR", group="Saturday")
+sa_tpPct    = input.float(1.0, "TP %", step=0.1, group="Saturday")
+sa_slPct    = input.float(4.0, "SL %", step=0.1, group="Saturday")
+sa_tpAtr    = input.float(2.0, "ATR TP Mult", step=0.1, group="Saturday")
+sa_slAtr    = input.float(10.0, "ATR SL Mult", step=0.1, group="Saturday")
+
+// ---------- Sunday ----------
+s_enabled   = input.bool(true, "Enabled", group="Sunday")
+s_session   = input.session("0000-1600:1", "Session", group="Sunday")
+s_follow    = input.bool(false, "Follow Trend", group="Sunday")
+s_useATR    = input.bool(true, "Use ATR", group="Sunday")
+s_tpPct     = input.float(0.8, "TP %", step=0.1, group="Sunday")
+s_slPct     = input.float(4.0, "SL %", step=0.1, group="Sunday")
+s_tpAtr     = input.float(2.2, "ATR TP Mult", step=0.1, group="Sunday")
+s_slAtr     = input.float(10.0, "ATR SL Mult", step=0.1, group="Sunday")
+
+enableds = array.from(
+    s_enabled,
+    m_enabled,
+    t_enabled,
+    w_enabled,
+    th_enabled,
+    f_enabled,
+    sa_enabled)
+
+sessions = array.from(
+    s_session,
+    m_session,
+    t_session,
+    w_session,
+    th_session,
+    f_session,
+    sa_session)
+
+follows = array.from(
+    s_follow,
+    m_follow,
+    t_follow,
+    w_follow,
+    th_follow,
+    f_follow,
+    sa_follow)
+
+useATRs = array.from(
+    s_useATR,
+    m_useATR,
+    t_useATR,
+    w_useATR,
+    th_useATR,
+    f_useATR,
+    sa_useATR)
+
+tpPercents = array.from(
+    s_tpPct,
+    m_tpPct,
+    t_tpPct,
+    w_tpPct,
+    th_tpPct,
+    f_tpPct,
+    sa_tpPct)
+
+slPercents = array.from(
+    s_slPct,
+    m_slPct,
+    t_slPct,
+    w_slPct,
+    th_slPct,
+    f_slPct,
+    sa_slPct)
+
+tpAtrMuls = array.from(
+    s_tpAtr,
+    m_tpAtr,
+    t_tpAtr,
+    w_tpAtr,
+    th_tpAtr,
+    f_tpAtr,
+    sa_tpAtr)
+
+slAtrMuls = array.from(
+    s_slAtr,
+    m_slAtr,
+    t_slAtr,
+    w_slAtr,
+    th_slAtr,
+    f_slAtr,
+    sa_slAtr)
+
+atr = ta.atr(20)
+
+
+
+
+tradeDay(
+    enabled,
+    sessionStr,
+    followTrend,
+    useATR,
+    tpPercent,
+    slPercent,
+    tpAtrMul,
+    slAtrMul) =>
+
+    inSession = not na(time(timeframe.period, sessionStr))
+    sessionStart = inSession and not inSession[1]
+    sessionEnd = not inSession and inSession[1]
+
+    var float priceA = na
+    var float priceB = na
+
+    if sessionStart
+        priceA := open
+
+    if sessionEnd
+        priceB := close
+
+    longCondition =
+         enabled and sessionEnd and
+         ((priceA > priceB and not followTrend) or
+          (priceA < priceB and followTrend)) and
+         strategy.position_size <= 0
+
+    shortCondition =
+         enabled and sessionEnd and
+         ((priceA < priceB and not followTrend) or
+          (priceA > priceB and followTrend)) and
+         strategy.position_size >= 0
+
+    if longCondition
+        float tp = na
+        float sl = na
+
+        if useATR
+            tp := priceB + atr * tpAtrMul
+            sl := priceB - atr * slAtrMul
+        else
+            tp := priceB * (1 + tpPercent / 100)
+            sl := priceB * (1 - slPercent / 100)
+
+        id = "Long" + str.tostring(timenow)
+
+        strategy.entry(id, strategy.long)
+        strategy.exit("Long Exit", id, limit=tp, stop=sl)
+
+    if shortCondition
+        float tp = na
+        float sl = na
+
+        if useATR
+            tp := priceB - atr * tpAtrMul
+            sl := priceB + atr * slAtrMul
+        else
+            tp := priceB * (1 - tpPercent / 100)
+            sl := priceB * (1 + slPercent / 100)
+
+        id = "Short" + str.tostring(timenow)
+
+        strategy.entry(id, strategy.short)
+        strategy.exit("Short Exit", id, limit=tp, stop=sl)
+///
+dayIndex = dayofweek - 1
+
+enabled   = array.get(enableds, dayIndex)
+session   = array.get(sessions, dayIndex)
+follow    = array.get(follows, dayIndex)
+useATR    = array.get(useATRs, dayIndex)
+tpPercent = array.get(tpPercents, dayIndex)
+slPercent = array.get(slPercents, dayIndex)
+tpAtrMul  = array.get(tpAtrMuls, dayIndex)
+slAtrMul  = array.get(slAtrMuls, dayIndex)
+
+tradeDay(enabled, session, follow, useATR, tpPercent, slPercent, tpAtrMul, slAtrMul)
