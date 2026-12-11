@@ -193,11 +193,14 @@ tradeDay(
         else
             tp := priceB * (1 + tpPercent / 100)
             sl := priceB * (1 - slPercent / 100)
+        priceB := math.round(priceB)
+        tp := math.round(tp)
+        sl := math.round(sl)
 
         id = "Long" + str.tostring(timenow)
 
-        strategy.entry(id, strategy.long)
-        strategy.exit("Long Exit", id, limit=tp, stop=sl)
+        strategy.entry(id, strategy.long, comment = str.format("Long Entry: {0} | TP: {1} | SL: {2} ", priceB, tp, sl))
+        strategy.exit("Long Exit", id, limit=tp, stop=sl, comment_profit = "TP Hit", comment_loss = "SL Hit")
 
     if shortCondition
         float tp = na
@@ -209,11 +212,15 @@ tradeDay(
         else
             tp := priceB * (1 - tpPercent / 100)
             sl := priceB * (1 + slPercent / 100)
+        priceB := math.round(priceB)
+        tp := math.round(tp)
+        sl := math.round(sl)
+
 
         id = "Short" + str.tostring(timenow)
 
-        strategy.entry(id, strategy.short)
-        strategy.exit("Short Exit", id, limit=tp, stop=sl)
+        strategy.entry(id, strategy.short, comment = str.format("Short Entry: {0} | TP: {1} | SL: {2} ", priceB, tp, sl))
+        strategy.exit("Short Exit", id, limit=tp, stop=sl, comment_profit = "TP Hit", comment_loss = "SL Hit")
 ///
 dayIndex = dayofweek - 1
 
